@@ -105,7 +105,10 @@ a{color:var(--accent)}
 .kbtn.on{background:var(--ink);color:var(--bg)}
 .kbtn.on .pf{color:var(--bg);opacity:.7}
 .kpop{position:absolute;top:calc(100% + 8px);left:0;z-index:40;background:var(--surface);border-radius:18px;box-shadow:0 16px 48px rgba(30,15,60,.18);padding:8px;min-width:360px;max-width:calc(100vw - 32px);max-height:460px;overflow:auto;border:1px solid var(--line)}
-.kpop .grp{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--muted);padding:12px 12px 4px}
+.kpop .grp{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--brand-deep);padding:14px 12px 6px;border-top:1px solid var(--line);margin-top:6px}
+.kpop .grp:first-of-type{border-top:0;margin-top:0}
+.kpop .grp .pfi{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#fff;flex:0 0 auto}
+.kpop .grp .pfi.FACEBOOK{background:#1877f2}.kpop .grp .pfi.TIKTOK{background:#111}.kpop .grp .pfi.INSTAGRAM{background:#c13584}.kpop .grp .pfi.YOUTUBE{background:#e62117}
 .kpop .grp:first-child{padding-top:4px}
 .kopt{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:9px 12px;border-radius:12px;cursor:pointer;font-size:14px;min-height:40px}
 .kopt:hover,.kopt:focus-visible{background:var(--bg)}
@@ -539,8 +542,14 @@ const toDMY = iso => { const [y,m,d] = iso.split("-"); return d+"/"+m+"/"+y; };
 const fromDMY = s => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s||""); return m ? m[3]+"-"+pad(m[2])+"-"+pad(m[1]) : ""; };
 const chanSend = c => c.startsWith("FB: ") ? c.slice(4) : c;
 const platformOf = c => /^tiktok/i.test(c) ? "TIKTOK" : /^instagram/i.test(c) ? "INSTAGRAM" : /^youtube/i.test(c) ? "YOUTUBE" : "FACEBOOK";
-const chanName = c => String(c || "").replace(/^(FB|Facebook|TikTok|Instagram|YouTube)\s*:\s*/i, "");
-const chanShort = c => c.replace(/^FB:\s*/,"").replace(/^Instagram:\s*/,"IG ").replace(/^TikTok:\s*/,"TikTok ");
+/* Tên hiển thị theo tên trang thật hiện tại (hệ thống vẫn giữ tên cũ để đăng, chỉ đổi chữ hiển thị) */
+const REAL_NAME = {
+  "FB: Bác Sĩ Nha Khoa My Auris": "Chuyện Của Nha Sĩ MAS Standard",
+  "TikTok: Bác sĩ Nha Khoa My Auris": "Chuyện Nha Sĩ - MAS Standard"
+};
+const realName = c => { c = String(c || "").trim(); return REAL_NAME[c] || c.replace(/^(FB|Facebook|TikTok|Instagram|YouTube)\s*:\s*/i, ""); };
+const chanName = c => realName(c);
+const chanShort = c => { c = String(c || "").trim(); const n = realName(c); return /^TikTok/i.test(c) ? "TikTok " + n : /^Instagram/i.test(c) ? "IG " + n : n; };
 const isPhoto = it => (it.loai||"") !== "video";
 const loaiLabel = l => l==="video" ? "Video" : l==="album" ? "Nhiều ảnh" : "Ảnh";
 
@@ -779,7 +788,7 @@ function render(){
   kb.classList.toggle("on", S.kenh !== "all");
   const groups = ["FACEBOOK","TIKTOK","INSTAGRAM","YOUTUBE"].map(g => [g, S.channels.filter(c => platformOf(c) === g)]).filter(([,l]) => l.length);
   $("#kpop").innerHTML = '<button type="button" class="kopt" role="option" data-act="kpick" data-v="all" aria-selected="'+(S.kenh==="all")+'">Tất cả kênh'+CK+'</button><hr>' +
-    groups.map(([g,l]) => '<div class="grp">'+g+'</div>' + l.map(c => '<button type="button" class="kopt" role="option" data-act="kpick" data-v="'+esc(c)+'" aria-selected="'+(S.kenh===c)+'">'+esc(chanName(c))+CK+'</button>').join("")).join("");
+    groups.map(([g,l]) => '<div class="grp"><span class="pfi '+g+'" aria-hidden="true">'+PFI[g]+'</span>'+g+'</div>' + l.map(c => '<button type="button" class="kopt" role="option" data-act="kpick" data-v="'+esc(c)+'" aria-selected="'+(S.kenh===c)+'">'+esc(chanName(c))+CK+'</button>').join("")).join("");
   const v = $("#view");
   if (!S.updated){ v.innerHTML = '<p class="empty"><span class="spin"></span> Đang tải kho bài…</p>'; }
   else if (S.tab === "kho") v.innerHTML = renderKho();
@@ -799,6 +808,12 @@ function tuyenTag(it){
   return '<span class="tag t-'+esc(t)+'">'+esc(tName(t))+'</span>';
 }
 
+const PFI = {
+  FACEBOOK:'<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V8.8c0-.5.3-.8.5-.8z"/></svg>',
+  TIKTOK:'<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3c.4 2.3 1.8 3.8 4 4v3.4c-1.5 0-2.8-.4-4-1.2v6.3c0 3.4-2.6 5.9-5.8 5.9S5 18.9 5 15.6c0-3.4 2.9-6 6.4-5.6v3.5c-1.4-.4-2.9.6-2.9 2.1 0 1.3 1 2.3 2.3 2.3 1.4 0 2.3-1 2.3-2.6V3h3.4z"/></svg>',
+  INSTAGRAM:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/></svg>',
+  YOUTUBE:'<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M9 7.5v9l7.5-4.5z"/></svg>'
+};
 /* ---------- Ảnh thu nhỏ ---------- */
 const PLAY = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const PH_VIDEO = '<svg class="ph" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>';
