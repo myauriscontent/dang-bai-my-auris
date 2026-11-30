@@ -790,7 +790,8 @@ function render(){
   $("#fmt").hidden = !(S.tab === "kho" || S.tab === "lich");
   {
     const pool = S.kho.concat(S.pending, S.issues);
-    const names = Array.from(new Set(pool.map(ownerKey).filter(Boolean))).sort((a,b) => a.localeCompare(b, "vi"));
+    const me = getName();
+    const names = Array.from(new Set(pool.map(ownerKey).filter(Boolean).concat(me ? [me] : []))).sort((a,b) => a.localeCompare(b, "vi"));
     const hasNone = pool.some(it => !ownerKey(it));
     if (S.owner !== "all" && S.owner !== "none" && S.updated && !names.includes(S.owner)) S.owner = "all";
     const cnt = k => S.kho.filter(it => inTuyenOnly(it) && inKenh(it) && inFmt(it) && (k === "all" || (k === "none" ? !ownerKey(it) : ownerKey(it) === k))).length;

@@ -115,3 +115,11 @@ Trả về `hen_gio: true` trong kết quả `tao_link_tai_len` / `nhap_tu_drive
 ## Chi phí
 
 n8n tự cài trên máy chủ công ty: không giới hạn lượt chạy, không phát sinh phí.
+
+## Người quản lý = người tải bài lên (việc 11)
+
+Hiện bài tải từ web đều có `nguoi_quan_ly` = "My Auris ITC" (chủ file trên Drive), nên không lọc được bài của từng người.
+Ví dụ: Post 5, Post 6 do Mai tải (mô tả file trên Drive ghi "Tải từ web Đăng bài bởi Mai") nhưng `nguoi_quan_ly` = "My Auris ITC".
+
+Cần: khi tạo bài từ file tải qua `tao_link_tai_len` / `nhap_tu_drive`, gán `nguoi_quan_ly` = `nguoi` của request (tên người đăng nhập, cũng là tên ghi trong mô tả file).
+File bỏ thẳng vào Drive thì giữ cách cũ.
