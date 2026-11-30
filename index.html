@@ -378,6 +378,11 @@ h1,h2,h3{font-weight:700}
 .head h1 em{font-family:var(--f-serif);font-style:italic;font-weight:600;font-size:1.08em;color:var(--accent);letter-spacing:0}
 .head .btn.primary{border-radius:12px;min-height:46px;font-weight:600}
 .summary{display:none}
+.osel{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #ddd3ea;border-radius:10px;min-height:40px;padding:0 4px 0 12px;color:var(--muted)}
+.osel.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.osel select{border:0;background:transparent;min-height:38px;font-size:13.5px;color:var(--ink);cursor:pointer;max-width:220px;padding-right:6px}
+.osel.on select{color:#fff}
+.osel.on select option{color:var(--ink)}
 .bar{background:var(--surface);border-radius:16px;padding:8px;gap:10px}
 .chips{gap:4px}
 .chip{background:none;color:#3b2e52;border-radius:10px;font-weight:600;font-size:13.5px;min-height:40px;padding:0 14px}
@@ -460,6 +465,10 @@ h1,h2,h3{font-weight:700}
         <button type="button" class="kbtn" id="kbtn" data-act="kopen" aria-haspopup="listbox" aria-expanded="false">Tất cả kênh</button>
         <div class="kpop" id="kpop" role="listbox" aria-label="Lọc theo kênh" hidden></div>
       </div>
+      <label class="osel" id="oselWrap"><span class="sr">Lọc theo người quản lý</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+        <select id="osel"></select>
+      </label>
       <div class="views" id="views" role="group" aria-label="Kiểu xem"></div>
     </div>
   </div>
@@ -530,7 +539,7 @@ function ownerHtml(it, label){
 const PHOTO_PAGES = ["FB: Bác Sĩ Nha Khoa My Auris","FB: Nha Khoa My Auris","FB: My Auris"];
 const FALLBACK_CHANNELS = ["FB: My Auris","FB: Nha Khoa My Auris","FB: Bác Sĩ Nha Khoa My Auris","FB: Nha khoa My Auris - Chuyên Răng Sứ Thẩm Mỹ","FB: Hồ Sơ Nụ Cười My Auris","FB: Auris - Nơi nụ cười bắt đầu từ bên trong","Instagram: my_auris","TikTok: Bác sĩ Nha Khoa My Auris"];
 
-const S = {kenh:"all", fmt:(function(){ try { return localStorage.getItem("mya_fmt") || "all"; } catch(_){ return "all"; } })(), view:(function(){ try { return localStorage.getItem("mya_view") || "grid"; } catch(_){ return "grid"; } })(), wk:0, mcp:null, mode:"", counts:{}, channels:FALLBACK_CHANNELS.slice(), kho:[], pending:[], issues:[], posted:[],
+const S = {owner:(function(){ try { return localStorage.getItem("mya_owner") || "all"; } catch(_){ return "all"; } })(), kenh:"all", fmt:(function(){ try { return localStorage.getItem("mya_fmt") || "all"; } catch(_){ return "all"; } })(), view:(function(){ try { return localStorage.getItem("mya_view") || "grid"; } catch(_){ return "grid"; } })(), wk:0, mcp:null, mode:"", counts:{}, channels:FALLBACK_CHANNELS.slice(), kho:[], pending:[], issues:[], posted:[],
   det:{}, chans:{}, sel:new Set(), tuyen:"all", tab:"kho", updated:null, errs:{}, loading:false, editRow:null};
 
 const $ = s => document.querySelector(s);
@@ -604,7 +613,9 @@ const inKenh = it => S.kenh === "all" || (it.kenh && it.kenh !== "—" ? it.kenh
 const inTuyenOnly = it => S.tuyen === "all" || tuyenOf(it) === S.tuyen || (S.tuyen === "none" && !tuyenOf(it));
 const isVideoItem = it => /video/i.test(it.loai || "");
 const inFmt = it => S.fmt === "all" || (S.fmt === "video") === isVideoItem(it);
-const inTuyen = it => inTuyenOnly(it) && inKenh(it) && inFmt(it);
+const ownerKey = it => personName(ownerOf(it)) || "";
+const inOwner = it => S.owner === "all" || (S.owner === "none" ? !ownerKey(it) : ownerKey(it) === S.owner);
+const inTuyen = it => inTuyenOnly(it) && inKenh(it) && inFmt(it) && inOwner(it);
 
 /* ---------- MCP ---------- */
 function errText(e){
@@ -757,7 +768,7 @@ function render(){
   $("#nDang").textContent = c.da_dang != null ? c.da_dang : "";
 
   // tuyến chips
-  const all = S.kho.filter(it => inKenh(it) && inFmt(it));
+  const all = S.kho.filter(it => inKenh(it) && inFmt(it) && inOwner(it));
   const cnt = k => all.filter(it => k === "all" ? true : k === "none" ? !tuyenOf(it) : tuyenOf(it) === k).length;
   const chips = [["all","Tất cả"]].concat(TUYEN_ORDER.map(k => [k, tName(k)]));
   const extra = Array.from(new Set(all.map(tuyenOf).filter(k => k && !TUYEN[k])));
@@ -777,6 +788,17 @@ function render(){
   $("#heroLabel").textContent = {kho:"Kho bài", lich:"Sắp đăng", xuly:"Cần xử lý", dadang:"Đã đăng", prompt:"Prompt caption"}[S.tab] || "";
   $("#fmt").innerHTML = [["all","Tất cả"],["video","Video"],["anh","Ảnh"]].map(([k,l]) => '<button type="button" data-fmt="'+k+'" aria-pressed="'+(S.fmt===k)+'">'+l+'</button>').join("");
   $("#fmt").hidden = !(S.tab === "kho" || S.tab === "lich");
+  {
+    const pool = S.kho.concat(S.pending, S.issues);
+    const names = Array.from(new Set(pool.map(ownerKey).filter(Boolean))).sort((a,b) => a.localeCompare(b, "vi"));
+    const hasNone = pool.some(it => !ownerKey(it));
+    if (S.owner !== "all" && S.owner !== "none" && S.updated && !names.includes(S.owner)) S.owner = "all";
+    const cnt = k => S.kho.filter(it => inTuyenOnly(it) && inKenh(it) && inFmt(it) && (k === "all" || (k === "none" ? !ownerKey(it) : ownerKey(it) === k))).length;
+    const opt = (v, l) => '<option value="'+esc(v)+'"'+(S.owner===v?" selected":"")+'>'+esc(l)+(S.tab==="kho" ? " ("+cnt(v)+")" : "")+'</option>';
+    $("#osel").innerHTML = opt("all","Tất cả người quản lý") + names.map(n => opt(n, n)).join("") + (hasNone ? opt("none","Chưa có người quản lý") : "");
+    $("#oselWrap").classList.toggle("on", S.owner !== "all");
+    $("#oselWrap").hidden = !(S.tab === "kho" || S.tab === "lich");
+  }
   const nK = S.kho.filter(inTuyen).length;
   $("#heroTitle").textContent = !S.updated ? "Đang tải kho bài…" : S.tab === "kho" ? nK + " bài chờ lên lịch" : S.tab === "lich" ? S.pending.filter(inTuyen).length + " bài đã hẹn giờ" : S.tab === "xuly" ? S.issues.filter(inKenh).length + " bài cần xem" : S.tab === "dadang" ? "bài vừa lên trang" : "theo từng tuyến";
   $("#views").innerHTML = renderViews();
@@ -1727,6 +1749,7 @@ document.addEventListener("keydown", ev => {
   if (ev.key === "Escape" && !$("#kpop").hidden){ $("#kpop").hidden = true; $("#kbtn").setAttribute("aria-expanded","false"); $("#kbtn").focus(); return; } if (ev.key === "Escape" && modalCtx && modalCtx.type !== "confirm" && !modalCtx.running) closeModal(); });
 
 /* ---------- Boot ---------- */
+document.getElementById("osel").addEventListener("change", e => { S.owner = e.target.value; try { localStorage.setItem("mya_owner", S.owner); } catch(_){ } S.sel.clear && S.sel.clear(); render(); });
 document.getElementById("logout").addEventListener("click", () => { setToken(""); setName(""); $("#who").textContent = ""; showLogin(""); });
 if (!getToken()) showLogin(""); else load();
 render();
