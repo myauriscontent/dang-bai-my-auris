@@ -6,29 +6,21 @@
 <title>Đăng bài My Auris</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Montserrat:wght@600;700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 <style>
 :root{
   /* Layout: thanh điều hướng bo tròn ở trên, lời chào + số liệu, lọc tuyến + chuyển kiểu xem (lưới / danh sách / lịch tuần), nội dung */
-  --bg:#f4f0fa; --surface:#ffffff; --ink:#241d38; --muted:#6a6383; --line:#e6e0f0;
-  --accent:#5b3a9e; --accent-ink:#ffffff; --accent-soft:#ede6f8; --accent-deep:#3d2275;
+  --bg:#f6f3fa; --surface:#ffffff; --ink:#1e1530; --muted:#5e5675; --line:#ece5f4;
+  --accent:#512786; --accent-ink:#ffffff; --accent-soft:#efe8f7; --accent-deep:#3b1d66;
+  --brand-deep:#24123f; --brand-green:#4bc087; --brand-green-ink:#0f3b26; --brand-lilac:#c9a8f0;
   --ok:#1d7f55; --ok-soft:#e2f3ea; --warn:#9a600c; --warn-soft:#fbefd9; --bad:#b4361a; --bad-soft:#fbe5df;
-  --t-bacsi:#5b3a9e; --t-nhakhoa:#2f6f8f; --t-vietkieu:#a8457d;
-  --tint-bacsi:#e4daf5; --tint-nhakhoa:#dce7f5; --tint-vietkieu:#f3e2ee;
-  --f-display:"Lexend","Be Vietnam Pro",system-ui,sans-serif;
+  --t-bacsi:#512786; --t-nhakhoa:#1f7a52; --t-vietkieu:#8a4fc4;
+  --tint-bacsi:#e9e0f5; --tint-nhakhoa:#e0f3ea; --tint-vietkieu:#f1e7fa;
+  --f-display:"Montserrat","Be Vietnam Pro",system-ui,sans-serif;
+  --f-serif:"Cormorant Garamond",Georgia,serif;
   --f-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --r:20px; --r-sm:12px;
   color-scheme:light;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#16121f; --surface:#211b2e; --ink:#eee9f7; --muted:#a69ebd; --line:#352d47;
-    --accent:#b79bf2; --accent-ink:#1a1226; --accent-soft:#2e2445; --accent-deep:#d9c9fb;
-    --ok:#5cc996; --ok-soft:#173026; --warn:#e5b45e; --warn-soft:#372b15; --bad:#f08a6e; --bad-soft:#3b1f17;
-    --t-bacsi:#c9b3f5; --t-nhakhoa:#8cc3e0; --t-vietkieu:#eb9cc8;
-    --tint-bacsi:#33284a; --tint-nhakhoa:#22303f; --tint-vietkieu:#3a2433;
-    color-scheme:dark;
-  }
 }
 :root[data-theme="dark"]{
   --bg:#16121f; --surface:#211b2e; --ink:#eee9f7; --muted:#a69ebd; --line:#352d47;
@@ -349,49 +341,118 @@ textarea{width:100%;resize:vertical;line-height:1.5}
   .wrap{padding:0 14px}
   .actionbar{border-radius:24px}
 }
+
+/* ===== Giao diện chuẩn nhận diện My Auris: thanh bên tím ===== */
+body{padding-bottom:90px}
+h1,h2,h3{font-weight:700}
+.app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
+.side{background:var(--brand-deep);color:#fff;display:flex;flex-direction:column;gap:26px;padding:28px 18px 22px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;flex-direction:column;gap:10px;padding:0 8px}
+.brand i{display:block;height:3px;background:var(--brand-green);border-radius:2px}
+.brand img{width:168px;height:auto;display:block}
+.brand small{font-size:12px;color:#cbbde3;letter-spacing:.02em}
+.side .tabs{display:flex;flex-direction:column;gap:4px}
+.side .tab{color:#dcd2ee;border-radius:12px;padding:0 14px;min-height:46px;width:100%;justify-content:flex-start;gap:12px;font-size:14px}
+.side .tab:hover{color:#fff;background:rgba(255,255,255,.06)}
+.side .tab[aria-selected="true"]{background:#3b2263;color:#fff;font-weight:600}
+.side .tab .lbl{flex:1;text-align:left}
+.side .tab .n{color:#cbbde3;font-weight:500}
+.side .tab[aria-selected="true"] .n{background:var(--brand-green);color:var(--brand-green-ink);border-radius:999px;padding:1px 9px;font-weight:600}
+.side .tab .n.bad{color:#ffb4a3}
+.side .tab[aria-selected="true"] .n.bad{background:#ffd9d2;color:#7a1d0e}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;align-items:center}
+.side-foot .mascot{width:120px;height:auto;display:block;margin-bottom:-6px}
+.ucard{width:100%;background:#fff;color:var(--ink);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;font-size:13px}
+.ucard .me{background:none;padding:0;font-weight:600}
+.ucard .me .av{width:34px;height:34px;font-size:13px;font-family:var(--f-display)}
+.ucard .lnk{border:0;background:none;color:var(--muted);cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:3px;font-size:12.5px}
+.content{min-width:0;padding:30px 40px 40px;display:flex;flex-direction:column;gap:20px}
+.content .wrap,.content > *{max-width:none;padding-left:0;padding-right:0}
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.head p{margin:0 0 4px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.head p .lnk{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.head h1{font-family:var(--f-display);font-weight:800;font-size:clamp(24px,3vw,30px);letter-spacing:-.01em;color:var(--brand-deep);line-height:1.15}
+.head h1 em{font-family:var(--f-serif);font-style:italic;font-weight:600;font-size:1.08em;color:var(--accent);letter-spacing:0}
+.head .btn.primary{border-radius:12px;min-height:46px;font-weight:600}
+.summary{display:none}
+.bar{background:var(--surface);border-radius:16px;padding:8px;gap:10px}
+.chips{gap:4px}
+.chip{background:none;color:#3b2e52;border-radius:10px;font-weight:600;font-size:13.5px;min-height:40px;padding:0 14px}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff}
+.chip.add{border:1px dashed var(--line);font-weight:500;color:var(--muted)}
+.seg{display:inline-flex;background:var(--accent-soft);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:8px;padding:0 13px;min-height:36px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--accent)}
+.views{background:var(--accent-soft);border-radius:10px;padding:3px}
+.views button{border-radius:8px;font-weight:600;font-size:13px}
+.views button[aria-pressed="true"]{background:#fff;color:var(--accent)}
+.kbtn{background:#fff;border:1px solid #ddd3ea;border-radius:10px;min-height:40px;font-size:13.5px}
+.kbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.card{border-radius:18px;padding:0;overflow:hidden;border:1px solid var(--line);gap:0}
+.card.selected{border:2px solid var(--accent)}
+.card .thumb{height:auto;aspect-ratio:4/5;border-radius:0}
+.card .body{padding:14px 14px 4px;gap:8px}
+.card h3{font-size:14.5px;font-weight:700}
+.card-actions{padding:10px 14px 14px;border-top:1px solid #f0eaf6;margin-top:10px}
+.lrow,.row,.pcard,.stat{border:1px solid var(--line)}
+.tag.t-bacsi,.tag.t-nhakhoa,.tag.t-vietkieu{font-weight:600}
+.btn{border-radius:10px}
+.btn.primary{border-radius:12px}
+.actionbar{background:var(--brand-deep)}
+.actionbar .btn.primary{background:var(--brand-green);color:var(--brand-green-ink);font-weight:600}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;padding:16px;gap:14px}
+  .brand img{width:132px}
+  .side .tabs{flex-direction:row;flex-wrap:wrap}
+  .side .tab{width:auto;min-height:40px}
+  .side-foot{margin-top:0}
+  .side-foot .mascot{display:none}
+  .ucard{flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px}
+  .content{padding:20px 16px 32px}
+}
 </style>
 </head>
 <body>
-<div class="wrap topbar">
-  <header class="nav">
-    <span class="logo">my auris <span>/ đăng bài</span></span>
-    <nav class="tabs" role="tablist" id="tabs" aria-label="Mục">
-      <button class="tab" role="tab" data-tab="kho" aria-selected="true" type="button">Kho bài <span class="n" id="nKho">0</span></button>
-      <button class="tab" role="tab" data-tab="lich" aria-selected="false" type="button">Sắp đăng <span class="n" id="nLich">0</span></button>
-      <button class="tab" role="tab" data-tab="xuly" aria-selected="false" type="button">Cần xử lý <span class="n bad" id="nXuly">0</span></button>
-      <button class="tab" role="tab" data-tab="dadang" aria-selected="false" type="button">Đã đăng</button>
-      <button class="tab" role="tab" data-tab="prompt" aria-selected="false" type="button">Prompt caption</button>
-    </nav>
-    <button class="btn primary" id="upBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Tải bài lên</button>
-  </header>
-  <div class="util">
-    <span id="mode" class="pill" hidden><span class="dot"></span><span></span></span>
-    <span id="who"></span>
-    <span class="stamp" id="stamp"></span>
-    <button class="lnk" id="reload" type="button">Tải lại</button>
-    <button class="lnk" id="logout" type="button">Đăng xuất</button>
+<div class="app">
+<aside class="side">
+  <div class="brand"><i></i><img src="logo-white.png" alt="My Auris" width="168" height="35"><small>Chính xác · Chu đáo · An toàn</small></div>
+  <nav class="tabs" role="tablist" id="tabs" aria-label="Mục chính" aria-orientation="vertical">
+    <button class="tab" role="tab" data-tab="kho" aria-selected="true" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="lbl">Kho bài</span><span class="n" id="nKho">0</span></button>
+    <button class="tab" role="tab" data-tab="lich" aria-selected="false" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lbl">Sắp đăng</span><span class="n" id="nLich">0</span></button>
+    <button class="tab" role="tab" data-tab="xuly" aria-selected="false" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span class="lbl">Cần xử lý</span><span class="n bad" id="nXuly">0</span></button>
+    <button class="tab" role="tab" data-tab="dadang" aria-selected="false" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg><span class="lbl">Đã đăng</span><span class="n" id="nDang"></span></button>
+    <button class="tab" role="tab" data-tab="prompt" aria-selected="false" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span class="lbl">Prompt caption</span></button>
+  </nav>
+  <div class="side-foot">
+    <img class="mascot" src="mascot.png" alt="" width="120" height="81">
+    <div class="ucard">
+      <span id="who"></span>
+      <span id="mode" class="pill" hidden><span class="dot"></span><span></span></span>
+      <button class="lnk" id="logout" type="button">Đăng xuất</button>
+    </div>
   </div>
-</div>
+</aside>
 
-<main class="wrap">
+<main class="content">
   <div id="pageNotice"></div>
 
-  <section class="hero">
+  <section class="head">
     <div>
-      <p id="hello">Xin chào</p>
-      <h1 id="heroTitle">Đang tải kho bài…</h1>
+      <p><span id="hello">Xin chào</span><span class="stamp" id="stamp"></span><button class="lnk" id="reload" type="button">Tải lại</button></p>
+      <h1><span id="heroLabel">Kho bài</span> <em id="heroTitle">Đang tải…</em></h1>
     </div>
-    <div class="summary" aria-label="Tổng quan">
-      <div class="stat"><b id="sKho">–</b>trong kho</div>
-      <div class="stat"><b id="sLich">–</b>sắp đăng</div>
-      <div class="stat" id="sLoiBox"><b id="sLoi">–</b>cần xử lý</div>
-      <div class="stat"><b id="sDang">–</b>đã đăng</div>
+    <button class="btn primary" id="upBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Tải bài lên</button>
+    <div class="summary" aria-hidden="true">
+      <b id="sKho"></b><b id="sLich"></b><span id="sLoiBox"><b id="sLoi"></b></span><b id="sDang"></b>
     </div>
   </section>
 
   <div class="bar">
     <div class="chips" id="tuyenChips" role="group" aria-label="Lọc theo tuyến"></div>
     <div class="barright">
+      <div class="seg" id="fmt" role="group" aria-label="Lọc theo định dạng"></div>
       <div class="kmenu" id="kmenu">
         <button type="button" class="kbtn" id="kbtn" data-act="kopen" aria-haspopup="listbox" aria-expanded="false">Tất cả kênh</button>
         <div class="kpop" id="kpop" role="listbox" aria-label="Lọc theo kênh" hidden></div>
@@ -404,6 +465,7 @@ textarea{width:100%;resize:vertical;line-height:1.5}
     <p class="empty"><span class="spin"></span> Đang tải…</p>
   </section>
 </main>
+</div>
 
 <div class="actionbar" id="actionbar">
   <div class="wrap">
@@ -465,7 +527,7 @@ function ownerHtml(it, label){
 const PHOTO_PAGES = ["FB: Bác Sĩ Nha Khoa My Auris","FB: Nha Khoa My Auris","FB: My Auris"];
 const FALLBACK_CHANNELS = ["FB: My Auris","FB: Nha Khoa My Auris","FB: Bác Sĩ Nha Khoa My Auris","FB: Nha khoa My Auris - Chuyên Răng Sứ Thẩm Mỹ","FB: Hồ Sơ Nụ Cười My Auris","FB: Auris - Nơi nụ cười bắt đầu từ bên trong","Instagram: my_auris","TikTok: Bác sĩ Nha Khoa My Auris"];
 
-const S = {kenh:"all", view:(function(){ try { return localStorage.getItem("mya_view") || "grid"; } catch(_){ return "grid"; } })(), wk:0, mcp:null, mode:"", counts:{}, channels:FALLBACK_CHANNELS.slice(), kho:[], pending:[], issues:[], posted:[],
+const S = {kenh:"all", fmt:(function(){ try { return localStorage.getItem("mya_fmt") || "all"; } catch(_){ return "all"; } })(), view:(function(){ try { return localStorage.getItem("mya_view") || "grid"; } catch(_){ return "grid"; } })(), wk:0, mcp:null, mode:"", counts:{}, channels:FALLBACK_CHANNELS.slice(), kho:[], pending:[], issues:[], posted:[],
   det:{}, chans:{}, sel:new Set(), tuyen:"all", tab:"kho", updated:null, errs:{}, loading:false, editRow:null};
 
 const $ = s => document.querySelector(s);
@@ -531,7 +593,9 @@ function defaultChans(it){
 function chansOf(it){ return S.chans[it.ma] || defaultChans(it); }
 const inKenh = it => S.kenh === "all" || (it.kenh && it.kenh !== "—" ? it.kenh === S.kenh || chanSend(it.kenh) === chanSend(S.kenh) : chansOf(it).includes(S.kenh));
 const inTuyenOnly = it => S.tuyen === "all" || tuyenOf(it) === S.tuyen || (S.tuyen === "none" && !tuyenOf(it));
-const inTuyen = it => inTuyenOnly(it) && inKenh(it);
+const isVideoItem = it => /video/i.test(it.loai || "");
+const inFmt = it => S.fmt === "all" || (S.fmt === "video") === isVideoItem(it);
+const inTuyen = it => inTuyenOnly(it) && inKenh(it) && inFmt(it);
 
 /* ---------- MCP ---------- */
 function errText(e){
@@ -621,7 +685,7 @@ async function load(){
   if (res.ds) setTuyenList(res.ds.tuyen || res.ds.ds_tuyen || res.ds.danh_sach || res.ds.data || res.ds.items);
   const who = (res.tq && (res.tq.nguoi_dung || res.tq.nguoi || res.tq.ten_nguoi_dung || res.tq.toi)) || (res.ds && (res.ds.nguoi_dung || res.ds.nguoi));
   if (who){ S.user = personName(who); S.userMail = personMail(who); setName(S.user); }
-  $("#who").innerHTML = getName() ? '<span class="me" title="'+esc(S.userMail || "")+'"><span class="av" aria-hidden="true">'+esc(initials(getName()))+'</span>Đang đăng nhập: '+esc(getName())+'</span>' : '<span class="stamp">Chưa có tên người dùng từ hệ thống</span>';
+  $("#who").innerHTML = getName() ? '<span class="me" title="'+esc(S.userMail || "")+'"><span class="av" aria-hidden="true">'+esc(initials(getName()))+'</span><span style="display:flex;flex-direction:column;line-height:1.3">'+esc(getName())+'<small style="font-weight:400;color:var(--muted);font-size:12px">Đang đăng nhập</small></span></span>' : '<span class="stamp">Chưa có tên người dùng từ hệ thống</span>';
   if (res.tq){
     const t = res.tq;
     S.mode = t.mode || "";
@@ -681,9 +745,10 @@ function render(){
   $("#sLoi").textContent = S.issues.length;
   $("#sLoiBox").classList.toggle("alert", S.issues.length > 0);
   $("#sDang").textContent = c.da_dang != null ? c.da_dang : "–";
+  $("#nDang").textContent = c.da_dang != null ? c.da_dang : "";
 
   // tuyến chips
-  const all = S.kho.filter(inKenh);
+  const all = S.kho.filter(it => inKenh(it) && inFmt(it));
   const cnt = k => all.filter(it => k === "all" ? true : k === "none" ? !tuyenOf(it) : tuyenOf(it) === k).length;
   const chips = [["all","Tất cả"]].concat(TUYEN_ORDER.map(k => [k, tName(k)]));
   const extra = Array.from(new Set(all.map(tuyenOf).filter(k => k && !TUYEN[k])));
@@ -699,9 +764,12 @@ function render(){
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === S.tab)));
 
   const nm = getName();
-  $("#hello").textContent = nm ? "Chào " + nm + ", hôm nay có" : "Hôm nay có";
+  $("#hello").textContent = nm ? "Chào " + nm : "Xin chào";
+  $("#heroLabel").textContent = {kho:"Kho bài", lich:"Sắp đăng", xuly:"Cần xử lý", dadang:"Đã đăng", prompt:"Prompt caption"}[S.tab] || "";
+  $("#fmt").innerHTML = [["all","Tất cả"],["video","Video"],["anh","Ảnh"]].map(([k,l]) => '<button type="button" data-fmt="'+k+'" aria-pressed="'+(S.fmt===k)+'">'+l+'</button>').join("");
+  $("#fmt").hidden = !(S.tab === "kho" || S.tab === "lich");
   const nK = S.kho.filter(inTuyen).length;
-  $("#heroTitle").textContent = !S.updated ? "Đang tải kho bài…" : S.tab === "kho" ? nK + " bài chờ lên lịch" : S.tab === "lich" ? S.pending.filter(inTuyen).length + " bài sắp đăng" : S.tab === "xuly" ? S.issues.filter(inKenh).length + " bài cần xử lý" : S.tab === "dadang" ? "Bài đã đăng gần đây" : "Prompt caption theo tuyến";
+  $("#heroTitle").textContent = !S.updated ? "Đang tải kho bài…" : S.tab === "kho" ? nK + " bài chờ lên lịch" : S.tab === "lich" ? S.pending.filter(inTuyen).length + " bài đã hẹn giờ" : S.tab === "xuly" ? S.issues.filter(inKenh).length + " bài cần xem" : S.tab === "dadang" ? "bài vừa lên trang" : "theo từng tuyến";
   $("#views").innerHTML = renderViews();
   $("#views").hidden = S.tab !== "kho";
   if (S.kenh !== "all" && !S.channels.includes(S.kenh)) S.kenh = "all";
@@ -1548,9 +1616,10 @@ async function regenTuyen(k){
 
 /* ---------- Events ---------- */
 document.addEventListener("click", async ev => {
-  const t = ev.target.closest("[data-act],[data-view],[data-tuyen],[data-tab],[data-how],[data-ch]");
+  const t = ev.target.closest("[data-act],[data-view],[data-fmt],[data-tuyen],[data-tab],[data-how],[data-ch]");
   if (!ev.target.closest("#kmenu")){ $("#kpop").hidden = true; $("#kbtn").setAttribute("aria-expanded","false"); }
   if (!t) return;
+  if (t.dataset.fmt){ S.fmt = t.dataset.fmt; try { localStorage.setItem("mya_fmt", S.fmt); } catch(_){ } render(); return; }
   if (t.dataset.view){ S.view = t.dataset.view; try { localStorage.setItem("mya_view", S.view); } catch(_){ } render(); return; }
   if (t.dataset.tuyen){ S.tuyen = t.dataset.tuyen; render(); return; }
   if (t.dataset.tab){ S.tab = t.dataset.tab; S.editRow = null; render(); if (S.tab === "prompt" && !S.prompts) loadPrompts(); return; }
