@@ -634,8 +634,9 @@ async function load(){
   }
   if (res.cx){
     const bai = res.cx.bai || [];
-    S.kho = newestFirst(bai.filter(b => !b.kenh || b.kenh === "—"));
-    S.issues = bai.filter(b => b.kenh && b.kenh !== "—");
+    const isIssue = b => (b.kenh && b.kenh !== "—") || /lỗi|duyệt|viết lại/i.test(b.trang_thai || "");
+    S.kho = newestFirst(bai.filter(b => !isIssue(b)));
+    S.issues = bai.filter(isIssue);
   }
   if (res.vl){
     const ids = new Set(S.issues.map(b => b.ma));
@@ -677,8 +678,8 @@ function render(){
   const xl = (c.cho_duyet_lai||0) + (c.loi||0) + (c.ai_dang_viet_lai||0);
   $("#sKho").textContent = c.trong_kho_chua_len_lich != null ? c.trong_kho_chua_len_lich : S.kho.length;
   $("#sLich").textContent = c.da_len_lich != null ? c.da_len_lich : S.pending.length;
-  $("#sLoi").textContent = c.loi != null ? xl : S.issues.length;
-  $("#sLoiBox").classList.toggle("alert", (c.loi != null ? xl : S.issues.length) > 0);
+  $("#sLoi").textContent = S.issues.length;
+  $("#sLoiBox").classList.toggle("alert", S.issues.length > 0);
   $("#sDang").textContent = c.da_dang != null ? c.da_dang : "–";
 
   // tuyến chips
@@ -694,13 +695,13 @@ function render(){
 
   $("#nKho").textContent = S.kho.filter(inTuyen).length;
   $("#nLich").textContent = S.pending.filter(inTuyen).length;
-  $("#nXuly").textContent = S.issues.filter(inTuyen).length;
+  $("#nXuly").textContent = S.issues.filter(inKenh).length;
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === S.tab)));
 
   const nm = getName();
   $("#hello").textContent = nm ? "Chào " + nm + ", hôm nay có" : "Hôm nay có";
   const nK = S.kho.filter(inTuyen).length;
-  $("#heroTitle").textContent = !S.updated ? "Đang tải kho bài…" : S.tab === "kho" ? nK + " bài chờ lên lịch" : S.tab === "lich" ? S.pending.filter(inTuyen).length + " bài sắp đăng" : S.tab === "xuly" ? S.issues.filter(inTuyen).length + " bài cần xử lý" : S.tab === "dadang" ? "Bài đã đăng gần đây" : "Prompt caption theo tuyến";
+  $("#heroTitle").textContent = !S.updated ? "Đang tải kho bài…" : S.tab === "kho" ? nK + " bài chờ lên lịch" : S.tab === "lich" ? S.pending.filter(inTuyen).length + " bài sắp đăng" : S.tab === "xuly" ? S.issues.filter(inKenh).length + " bài cần xử lý" : S.tab === "dadang" ? "Bài đã đăng gần đây" : "Prompt caption theo tuyến";
   $("#views").innerHTML = renderViews();
   $("#views").hidden = S.tab !== "kho";
   if (S.kenh !== "all" && !S.channels.includes(S.kenh)) S.kenh = "all";
@@ -879,22 +880,41 @@ function renderLich(){
   }).join("") + '</div>';
 }
 
+function issueInfo(it, d){
+  const st = it.trang_thai || "", inKho = !it.kenh || it.kenh === "—";
+  const note = d.ghi_chu || it.ghi_chu || "";
+  if (/viết lại/i.test(st)) return {k:"wait", t:"AI đang viết lại caption", why:"Bạn đã yêu cầu AI viết caption mới.", todo:"Chờ vài phút rồi bấm Tải lại. Không cần làm gì thêm."};
+  if (/lỗi/i.test(st)){
+    let why = note.replace(/^⚠️\s*/,"");
+    if (/503|overloaded|unavailable|Generate Social Copy/i.test(note)) why = "AI (Gemini) bị quá tải lúc viết caption, nên caption có thể chưa hoàn chỉnh.";
+    else if (/token|permission|quyền|access/i.test(note)) why = "Trang / kênh từ chối đăng (thiếu quyền hoặc mất kết nối). " + why;
+    const posted = (d.cac_kenh || it.cac_kenh || []).filter(x => /đã đăng/i.test(x));
+    const todo = inKho
+      ? (posted.length ? "Bài đã đăng ở: " + posted.join("; ") + ". Kiểm tra caption trên trang; nếu ổn thì bấm “Bỏ khỏi danh sách”." : "Bấm “Xem & sửa caption” để xem lại / sửa, rồi lên lịch như bài bình thường. Không dùng thì bấm “Bỏ khỏi danh sách”.")
+      : "Xem lý do, sửa caption nếu cần, rồi bấm “Thử đăng lại”. Lỗi về quyền trang thì báo anh Duy.";
+    return {k:"err", t:"Lỗi", why: why || "Hệ thống báo lỗi nhưng không ghi lý do.", todo};
+  }
+  if (/duyệt/i.test(st)) return {k:"warn", t:"Chờ duyệt lại", why:"Bài đã bị sửa nội dung hoặc tạm hoãn nên lịch cũ đã hủy.", todo:"Kiểm tra caption và ngày giờ, rồi bấm “Duyệt đăng”. Không đăng nữa thì bấm “Hủy”."};
+  return {k:"warn", t:st || "Cần xem", why:note, todo:"Xem lại bài."};
+}
+
 function renderXuly(){
-  const list = S.issues.filter(inTuyen);
+  const list = S.issues.filter(inKenh);
   if (!list.length) return '<p class="empty">Không có bài nào cần xử lý. 👍</p>';
-  return '<div class="rows">' + list.map(it => {
+  const intro = '<p class="notice" style="margin:0 0 14px">Đây là các bài hệ thống cần bạn xem: <b>bài lỗi</b> (đăng hoặc viết caption không được), <b>bài chờ duyệt lại</b> (đã sửa hoặc tạm hoãn) và <b>bài AI đang viết lại caption</b>. Mỗi bài có ghi rõ vấn đề và việc cần làm. Tab này hiện đủ mọi tuyến.</p>';
+  return intro + '<div class="rows">' + list.map(it => {
     const d = S.det[it.ma] || {};
-    const isErr = /lỗi/i.test(it.trang_thai||"");
-    const rewriting = /viết lại/i.test(it.trang_thai||"");
+    const inf = issueInfo(it, d), inKho = !it.kenh || it.kenh === "—";
+    const color = inf.k === "err" ? "var(--bad,#b3261e)" : inf.k === "wait" ? "var(--muted)" : "var(--accent)";
     return '<div class="row" data-ma="'+esc(it.ma)+'">'+ whenCell(it) +
-      '<div class="main"><h3>'+esc(cleanTitle(it.tieu_de) || it.ten)+'</h3><div class="meta"><span class="tag">'+esc(it.kenh && it.kenh!=="—" ? chanShort(it.kenh) : "Kho")+'</span>'+tuyenTag(it)+'<span class="status '+statusClass(it.trang_thai)+'">'+esc(it.trang_thai)+'</span><span>'+esc(it.ten)+'</span></div></div>'+
+      '<div class="main"><h3>'+esc(cleanTitle(it.tieu_de) || it.ten)+'</h3><div class="meta"><span class="tag">'+esc(inKho ? "Kho" : chanShort(it.kenh))+'</span>'+tuyenTag(it)+'<span class="status '+statusClass(it.trang_thai)+'">'+esc(inf.t)+'</span><span>'+esc(it.ten)+'</span>'+ownerHtml(it)+'</div></div>'+
       '<div class="acts">'+
-        (!rewriting && it.kenh && it.kenh !== "—" ? '<button type="button" class="btn small primary" data-act="approve">'+(isErr?"Thử đăng lại":"Duyệt đăng")+'</button>' : '')+
+        (inf.k !== "wait" && !inKho ? '<button type="button" class="btn small primary" data-act="approve">'+(inf.k==="err"?"Thử đăng lại":"Duyệt đăng")+'</button>' : '')+
+        (inf.k !== "wait" && inKho ? '<button type="button" class="btn small primary" data-act="one">Lên lịch</button>' : '')+
         '<button type="button" class="btn small" data-act="cap">Xem & sửa caption</button>'+
-        '<button type="button" class="btn small danger" data-act="cancel">Hủy</button>'+
+        '<button type="button" class="btn small danger" data-act="'+(inKho?"skip":"cancel")+'">'+(inKho?"Bỏ khỏi danh sách":"Hủy")+'</button>'+
       '</div>'+
-      (isErr && d.ghi_chu ? '<p class="reason">Lý do: '+esc(d.ghi_chu)+'</p>' : '')+
-      (rewriting ? '<p class="reason" style="color:var(--muted)">AI đang viết caption mới, vài phút nữa bấm Tải lại.</p>' : '')+
+      '<p class="reason" style="border-left:3px solid '+color+';padding-left:10px;margin-top:8px"><b>Vấn đề:</b> '+esc(inf.why)+'<br><b>Cần làm:</b> '+esc(inf.todo)+'</p>'+
     '</div>';
   }).join("") + '</div>';
 }
@@ -931,7 +951,7 @@ function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add
 function nextDefaultDate(){ const d = new Date(); const now = d.getHours()*60 + d.getMinutes(); if (now > 18*60+30) d.setDate(d.getDate()+1); return isoDate(d); }
 
 function openSchedule(mas){
-  const items = S.kho.filter(it => mas.includes(it.ma));
+  const items = S.kho.concat(S.issues.filter(it => !it.kenh || it.kenh === "—")).filter(it => mas.includes(it.ma));
   if (!items.length) return;
   const rows = items.map(it => ({ma:it.ma, it, chans:chansOf(it).slice(), date:nextDefaultDate(), time:"19:00", st:"", msg:"", forbid:false}));
   modalCtx = {type:"sched", rows, how: items.length > 1 ? "spread" : "same", start:nextDefaultDate(), time:"19:00", gap:1, running:false, done:false};
