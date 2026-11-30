@@ -56,7 +56,7 @@ Phương án **A · Thanh bên tím thương hiệu**, chuẩn nhận diện My 
 - Logo `logo-white.png` + linh vật `mascot.png` cắt từ file chính thức "LOGO MY AURIS.pdf" trên Drive (id 1EBFNeTFt_TN3bFX4pWUZiz8f1_RrLrDk). Khẩu hiệu: "Chính xác · Chu đáo · An toàn".
 - Bản thiết kế (3 phương án A/B/C + vòng 1): https://claude.ai/artifact/W2QSKY4CoJjBNig95Ngekm (trang "Vòng 2"). Bản HTML các artboard có trong thư mục `design/` của gói bàn giao.
 
-Các tab: Kho bài · Sắp đăng · Cần xử lý · Đã đăng · Prompt caption. Kho có 3 kiểu xem (Lưới / Danh sách / Lịch tuần), lọc tuyến, lọc định dạng (Tất cả / Video / Ảnh), lọc người quản lý (`nguoi_quan_ly`, localStorage `mya_owner`), lọc kênh (nhóm FACEBOOK / TIKTOK / INSTAGRAM).
+Các tab: Kho bài · Sắp đăng · Cần xử lý · Đã đăng · Prompt caption. Kho có 3 kiểu xem (Lưới / Danh sách / Lịch tuần), lọc tuyến, lọc định dạng (Tất cả / Video / Ảnh), lọc người đăng (`nguoi_tai_len` → `nguoi_len_lich` → `nguoi_quan_ly`, localStorage `mya_owner`), lọc kênh (nhóm FACEBOOK / TIKTOK / INSTAGRAM).
 
 ## Hành vi quan trọng (đừng làm hỏng)
 

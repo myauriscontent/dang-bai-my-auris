@@ -465,7 +465,7 @@ h1,h2,h3{font-weight:700}
         <button type="button" class="kbtn" id="kbtn" data-act="kopen" aria-haspopup="listbox" aria-expanded="false">Tất cả kênh</button>
         <div class="kpop" id="kpop" role="listbox" aria-label="Lọc theo kênh" hidden></div>
       </div>
-      <label class="osel" id="oselWrap"><span class="sr">Lọc theo người quản lý</span>
+      <label class="osel" id="oselWrap"><span class="sr">Lọc theo người đăng</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
         <select id="osel"></select>
       </label>
@@ -613,7 +613,9 @@ const inKenh = it => S.kenh === "all" || (it.kenh && it.kenh !== "—" ? it.kenh
 const inTuyenOnly = it => S.tuyen === "all" || tuyenOf(it) === S.tuyen || (S.tuyen === "none" && !tuyenOf(it));
 const isVideoItem = it => /video/i.test(it.loai || "");
 const inFmt = it => S.fmt === "all" || (S.fmt === "video") === isVideoItem(it);
-const ownerKey = it => personName(ownerOf(it)) || "";
+/* Người đăng = người tải bài lên, hoặc người bấm lên lịch. Chưa có 2 trường này thì dùng người quản lý. */
+const posterOf = it => { const d = S.det[it.ma] || {}; return it.nguoi_tai_len || d.nguoi_tai_len || it.nguoi_len_lich || d.nguoi_len_lich || ownerOf(it); };
+const ownerKey = it => personName(posterOf(it)) || "";
 const inOwner = it => S.owner === "all" || (S.owner === "none" ? !ownerKey(it) : ownerKey(it) === S.owner);
 const inTuyen = it => inTuyenOnly(it) && inKenh(it) && inFmt(it) && inOwner(it);
 
@@ -796,7 +798,7 @@ function render(){
     if (S.owner !== "all" && S.owner !== "none" && S.updated && !names.includes(S.owner)) S.owner = "all";
     const cnt = k => S.kho.filter(it => inTuyenOnly(it) && inKenh(it) && inFmt(it) && (k === "all" || (k === "none" ? !ownerKey(it) : ownerKey(it) === k))).length;
     const opt = (v, l) => '<option value="'+esc(v)+'"'+(S.owner===v?" selected":"")+'>'+esc(l)+(S.tab==="kho" ? " ("+cnt(v)+")" : "")+'</option>';
-    $("#osel").innerHTML = opt("all","Tất cả người quản lý") + names.map(n => opt(n, n)).join("") + (hasNone ? opt("none","Chưa có người quản lý") : "");
+    $("#osel").innerHTML = opt("all","Tất cả người đăng") + names.map(n => opt(n, n)).join("") + (hasNone ? opt("none","Chưa rõ người đăng") : "");
     $("#oselWrap").classList.toggle("on", S.owner !== "all");
     $("#oselWrap").hidden = !(S.tab === "kho" || S.tab === "lich");
   }
