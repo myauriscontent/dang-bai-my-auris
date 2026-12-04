@@ -1058,6 +1058,27 @@ function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add
 /* ---------- Scheduling ---------- */
 function nextDefaultDate(){ const d = new Date(); const now = d.getHours()*60 + d.getMinutes(); if (now > 18*60+30) d.setDate(d.getDate()+1); return isoDate(d); }
 
+/* ---------- Chống đăng trùng: 2 bản của cùng 1 video (FINAL / KhongOutro…) trên cùng 1 kênh ---------- */
+function baseKey(name){
+  return String(name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d")
+    .replace(/\.[a-z0-9]{2,4}$/, "")
+    .replace(/^(tiktok|fb|facebook|ig|insta|reels?)[\s_\-]+/, "")
+    .replace(/[\s_\-]*(final|khong[\s_\-]*outro|no[\s_\-]*outro|co[\s_\-]*outro|outro|9x16|16x9|4x5|1x1|\(\s*\d+\s*\)|\(\s*new\s*\)|ban[\s_\-]*\d+|v\d+$)(?=$|[\s_\-])/g, "")
+    .replace(/[^a-z0-9]+/g, "");
+}
+const sameChan = (a, b) => chanName(a) === chanName(b);
+function dupOf(it, ch, dateISO, others){
+  const k = baseKey(it.ten); if (!k) return null;
+  const dmy = dateISO ? toDMY(dateISO) : "";
+  const hit = S.pending.find(p => p.ma !== it.ma && baseKey(p.ten) === k && p.ten !== it.ten && sameChan(p.kenh, ch) && (!dmy || p.ngay === dmy));
+  if (hit) return {ten: hit.ten, when: (hit.ngay || "") + " " + (hit.gio || ""), kenh: ch};
+  const o = (others || []).find(r => r.it.ma !== it.ma && baseKey(r.it.ten) === k && r.chans.some(c2 => sameChan(c2, ch)) && (!dateISO || r.date === dateISO));
+  if (o) return {ten: o.it.ten, when: toDMY(o.date) + " " + o.time, kenh: ch};
+  return null;
+}
+function rowDups(r, rows){ return r.chans.map(ch => dupOf(r.it, ch, r.date, rows)).filter(Boolean); }
+const dupText = d => "Trùng video: “" + d.ten + "” cũng đăng trên " + chanShort(d.kenh) + " lúc " + d.when.trim() + ". Có thể là 2 bản của cùng 1 video (vd bản có outro / không outro).";
+
 function openSchedule(mas){
   const items = S.kho.concat(S.issues.filter(it => !it.kenh || it.kenh === "—")).filter(it => mas.includes(it.ma));
   if (!items.length) return;
@@ -1093,6 +1114,7 @@ function drawSchedule(){
     h += '<tr data-i="'+i+'"><td class="t"><b>'+esc(cleanTitle(r.it.tieu_de) || r.it.ten)+'</b><small>'+esc(loaiLabel(r.it.loai))+' · '+esc(r.it.ten)+'</small>'+
       (r.st ? '<div class="res '+(r.st==="ok"?"ok":r.st==="run"?"wait":"bad")+'">'+(r.st==="run"?'<span class="spin"></span> Đang lên lịch…':esc(r.msg))+'</div>' : '')+
       (r.forbid && r.st === "err" ? '<button type="button" class="btn small danger" data-act="force" style="margin-top:6px">Vẫn đăng (đã xem từ cấm)</button>' : '')+
+      ((r.st !== "ok" && !r.dupOk) ? rowDups(r, c.rows).map(d => '<div class="res bad">⚠ '+esc(dupText(d))+'</div>').join("") + (rowDups(r, c.rows).length ? '<button type="button" class="btn small" data-act="dupok" style="margin-top:6px">Vẫn đăng cả 2 bản</button>' : '') : '')+
       '</td><td><div class="chtog">'+S.channels.map(ch => '<button type="button" data-ch="'+esc(ch)+'" aria-pressed="'+r.chans.includes(ch)+'" '+(lock?"disabled":"")+'>'+esc(chanShort(ch))+'</button>').join("")+'</div></td>'+
       '<td><input type="date" data-f="date" value="'+r.date+'" '+(lock?"disabled":"")+' aria-label="Ngày đăng"></td>'+
       '<td><input type="time" data-f="time" value="'+r.time+'" '+(lock?"disabled":"")+' aria-label="Giờ đăng"></td></tr>';
@@ -1114,6 +1136,7 @@ function drawSchedule(){
 }
 function validateRow(r){
   if (!r.chans.length) return "Chưa chọn kênh nào.";
+  if (!r.dupOk && modalCtx && rowDups(r, modalCtx.rows).length) return "Bỏ kênh bị trùng, hoặc bấm “Vẫn đăng cả 2 bản”.";
   if (!r.date || !r.time) return "Thiếu ngày hoặc giờ.";
   if (new Date(r.date+"T"+r.time) < new Date()) return "Giờ đăng đã qua, chọn giờ khác.";
   return "";
@@ -1198,6 +1221,7 @@ function openUpload(){
   drawUpload();
 }
 function upDefaultChans(c){
+  return []; /* không chọn sẵn kênh: người tải tự bấm chọn, tránh đăng nhầm lên kênh mặc định */
   const t = TUYEN[c.tuyen];
   const list = c.mode === "album" ? ((t && t.kenh_anh.length) ? t.kenh_anh : PHOTO_PAGES) : (t ? t.kenh_video : []);
   return list.map(resolveChan).filter(Boolean);
@@ -1240,6 +1264,7 @@ function drawUpload(){
   if (!isAlbum && !c.running && !c.done && c.files.length >= 2 && c.files.every(f => /^image\//.test(f.file.type))){
     h += '<div class="notice warn" style="margin:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span>Bạn đang tải <b>'+c.files.length+' ảnh thành '+c.files.length+' bài riêng</b>. Muốn đăng chung 1 bài?</span><button type="button" class="btn small primary" data-act="toalbum">Gộp thành 1 bài nhiều ảnh</button></div>';
   }
+  if (!c.done && !c.running && !c.dupOk){ const dd = upDups(c); if (dd.length) h += '<div class="notice warn" style="margin:0">'+dd.slice(0,4).map(x => '<div>⚠ '+esc(x)+'</div>').join("")+'<button type="button" class="btn small" data-act="updupok" style="margin-top:8px">Vẫn đăng</button></div>'; }
   if (c.files.length || c.done) h += schPanel(c);
   if (c.done && c.sch.mode === "lich") h += schAckNote(c);
   if (c.done) h += '<div class="notice" style="margin:0;background:var(--ok-soft);border-color:transparent"><b>Đã tải lên '+c.files.length+' file.</b> AI đang xem nội dung và viết caption theo prompt của tuyến '+esc(tName(c.tuyen))+'. Khoảng 2–5 phút nữa bài hiện trong Kho bài.</div>';
@@ -1383,9 +1408,16 @@ function schAckNote(c){
   return c.schAck ? '<div class="notice" style="margin:0;background:var(--accent-soft)"><b>Hệ thống đã nhận lịch đăng.</b> Bài sẽ tự vào tab Sắp đăng khi AI viết caption xong.</div>'
     : '<div class="notice warn" style="margin:0"><b>Hệ thống chưa nhận lịch đăng</b> (anh Duy chưa bật chức năng tự hẹn giờ). Bài vẫn vào Kho bài, bạn lên lịch tay ở tab Kho bài.</div>';
 }
+function upDups(c){
+  if (c.sch.mode !== "lich") return [];
+  const out = [];
+  c.files.forEach(f => c.chans.forEach(ch => { const d = dupOf({ma:"", ten:f.file.name}, ch, ""); if (d) out.push(f.file.name + " → " + dupText(d)); }));
+  return out;
+}
 function schCheck(c){
   if (c.sch.mode !== "lich") return "";
   if (!c.chans.length) return "Chọn ít nhất 1 kênh để lên lịch.";
+  if (!c.dupOk && upDups(c).length) return "Có video trùng với bài đã hẹn trên cùng kênh (xem cảnh báo). Bỏ kênh đó, hoặc bấm “Vẫn đăng”.";
   const items = schItems(c); const min = Date.now() + 20 * 60000;
   for (let i = 0; i < items.length; i++){
     const sl = schSlot(c, i, items[i].key);
@@ -1682,6 +1714,7 @@ document.addEventListener("click", async ev => {
     case "close": if (!(modalCtx && modalCtx.running)){ const was = modalCtx && modalCtx.type === "sched" && modalCtx.rows.some(r => r.st === "ok"); closeModal(); if (was) load(); } break;
     case "finish": closeModal(); load(); break;
     case "run": runSchedule(); break;
+    case "dupok": { const i = +t.closest("tr").dataset.i; modalCtx.rows[i].dupOk = true; if (modalCtx.rows[i].st === "err"){ modalCtx.rows[i].st = ""; modalCtx.rows[i].msg = ""; } drawSchedule(); break; }
     case "force": { const i = +t.closest("tr").dataset.i; modalCtx.rows[i].force = true; runSchedule(i); break; }
     case "capsave": saveCaption(); break;
     case "regen": { const m = modalCtx.ma; if (await confirmBox("AI viết lại caption?", "AI sẽ viết caption mới cho bài này trong vài phút. Caption hiện tại sẽ bị thay.", "Viết lại", false)) act("doi_trang_thai", {ma:m, trang_thai:"regenerate", ly_do:"Yêu cầu từ web đăng bài"}, "Đã gửi yêu cầu, vài phút nữa caption mới sẽ có."); break; }
@@ -1702,6 +1735,7 @@ document.addEventListener("click", async ev => {
     case "schp": if (!modalCtx.running){ const s = modalCtx.sch; if (t.dataset.v === "each"){ const its = schItems(modalCtx); its.forEach((it, i) => { if (!s.each[it.key]) s.each[it.key] = schSlot(modalCtx, i, it.key); }); } s.plan = t.dataset.v; drawUpload(); } break;
     case "scht": if (!modalCtx.running){ modalCtx.sch.time = t.dataset.v; drawUpload(); } break;
     case "schg": if (!modalCtx.running){ const s = modalCtx.sch; s.gap = Math.max(1, Math.min(14, s.gap + (+t.dataset.v))); drawUpload(); } break;
+    case "updupok": modalCtx.dupOk = true; drawUpload(); break;
     case "toalbum": if (!modalCtx.running){ const c = modalCtx; c.mode = "album"; if (c.files.length > 10){ c.files = c.files.slice(0, 10); toast("Bài nhiều ảnh tối đa 10 ảnh, đã giữ 10 ảnh đầu."); } drawUpload(); } break;
     case "upsrc": if (!modalCtx.running){ modalCtx.src = t.dataset.v; drawUpload(); } break;
     case "lkgo": runLinkImport(); break;

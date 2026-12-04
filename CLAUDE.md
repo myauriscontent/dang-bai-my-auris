@@ -65,6 +65,8 @@ Các tab: Kho bài · Sắp đăng · Cần xử lý · Đã đăng · Prompt ca
 - **Tải lên**: 2 chế độ "Mỗi file là 1 bài" / "Nhiều ảnh = 1 bài". Chế độ nhiều ảnh đặt tên `01_`, `02_`… và gửi `album` để n8n tạo thư mục con. Nếu chọn ≥2 ảnh ở chế độ lẻ, web hiện nút "Gộp thành 1 bài nhiều ảnh".
 - **Lịch đăng ngay trong cửa sổ tải lên** (`schPanel`, `schPayload`): gửi `{hen_gio, lich, ngay, gio, lich_mau}`, n8n trả `hen_gio` nếu đã hẹn.
 - Bài nhiều ảnh đăng thành **1 bài nhiều ảnh** trên Facebook, không tạo Album (đã kiểm tra trên trang thật 28/11).
+- **Chống đăng trùng** (`baseKey`, `dupOf`): 2 file cùng gốc tên (bỏ `_FINAL`, `_KhongOutro`, `_9x16`, tiền tố `TIKTOK-`/`FB-`…) lên cùng kênh cùng ngày → cảnh báo, chặn cho tới khi bấm "Vẫn đăng cả 2 bản". Cửa sổ Tải bài lên **không chọn sẵn kênh** (trước đây chọn sẵn kênh mặc định của tuyến, gây đăng nhầm bản KhongOutro lên FB My Auris).
+- TikTok đang kết nối là @bacsimyauris (Chuyện Nha Sĩ - MAS Standard). TikTok @myauris (Nha Khoa My Auris) CHƯA kết nối.
 - localStorage: `mya_token, mya_name, mya_view, mya_fmt, mya_sch_mode, mya_ch:<slug>, mya_album:<slug>`.
 - Ảnh xem trước: `thumbnail` từ API, hoặc `https://drive.google.com/thumbnail?id=ID&sz=w640`.
 
