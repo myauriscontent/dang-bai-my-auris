@@ -325,6 +325,21 @@ textarea{width:100%;resize:vertical;line-height:1.5}
 .chtog{display:flex;flex-wrap:wrap;gap:4px}
 .chtog button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;color:var(--muted)}
 .chtog button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-deep);font-weight:600}
+.chgroups{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.chgroup{display:grid;grid-template-columns:132px minmax(0,1fr);gap:10px;align-items:start}
+.chgroup .gh{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:800;font-size:12.5px;letter-spacing:.08em;color:var(--brand-deep);padding-top:6px}
+.chgroup .gh .pfi{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#fff;flex:0 0 auto}
+.pfi.FACEBOOK{background:#1877f2}.pfi.TIKTOK{background:#111}.pfi.INSTAGRAM{background:#c13584}.pfi.YOUTUBE{background:#e62117}
+.chgroup .chtog{gap:6px}
+.chgroup .chtog button{font-size:13.5px;padding:7px 14px;color:var(--ink)}
+.chgroup .chtog button[aria-pressed="true"]{color:var(--accent-deep)}
+.chgroup .chtog button[aria-pressed="true"]::before{content:"✓ ";font-weight:700}
+.chgroups.compact{gap:8px}
+.chgroups.compact .chgroup{grid-template-columns:1fr;gap:4px}
+.chgroups.compact .gh{font-size:11px;padding-top:0}
+.chgroups.compact .gh .pfi{width:18px;height:18px}
+.chgroups.compact .chtog button{font-size:12px;padding:3px 10px}
+@media (max-width:640px){.chgroup{grid-template-columns:1fr;gap:6px}}
 .res{font-size:12.5px;margin-top:4px}
 .res.ok{color:var(--ok)} .res.bad{color:var(--bad)} .res.wait{color:var(--muted)}
 .caplink{font-size:13px}
@@ -839,6 +854,15 @@ const PFI = {
   INSTAGRAM:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/></svg>',
   YOUTUBE:'<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M9 7.5v9l7.5-4.5z"/></svg>'
 };
+/* Nút chọn kênh, chia nhóm FACEBOOK / TIKTOK / INSTAGRAM */
+function chanGroupsHtml(selected, attrs, disabled, compact){
+  const order = ["FACEBOOK","TIKTOK","INSTAGRAM","YOUTUBE"];
+  const by = {}; S.channels.forEach(ch => { const g = platformOf(ch); (by[g] = by[g] || []).push(ch); });
+  return '<div class="chgroups'+(compact?" compact":"")+'">' + order.filter(g => by[g]).map(g =>
+    '<div class="chgroup" role="group" aria-label="'+g+'"><div class="gh"><span class="pfi '+g+'" aria-hidden="true">'+PFI[g]+'</span>'+g+'</div>'+
+    '<div class="chtog">'+by[g].map(ch => '<button type="button" '+attrs(ch)+' aria-pressed="'+selected.includes(ch)+'" '+(disabled?"disabled":"")+'>'+esc(chanName(ch))+'</button>').join("")+'</div></div>'
+  ).join("") + '</div>';
+}
 /* ---------- Ảnh thu nhỏ ---------- */
 const PLAY = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 const PH_VIDEO = '<svg class="ph" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>';
@@ -1115,7 +1139,7 @@ function drawSchedule(){
       (r.st ? '<div class="res '+(r.st==="ok"?"ok":r.st==="run"?"wait":"bad")+'">'+(r.st==="run"?'<span class="spin"></span> Đang lên lịch…':esc(r.msg))+'</div>' : '')+
       (r.forbid && r.st === "err" ? '<button type="button" class="btn small danger" data-act="force" style="margin-top:6px">Vẫn đăng (đã xem từ cấm)</button>' : '')+
       ((r.st !== "ok" && !r.dupOk) ? rowDups(r, c.rows).map(d => '<div class="res bad">⚠ '+esc(dupText(d))+'</div>').join("") + (rowDups(r, c.rows).length ? '<button type="button" class="btn small" data-act="dupok" style="margin-top:6px">Vẫn đăng cả 2 bản</button>' : '') : '')+
-      '</td><td><div class="chtog">'+S.channels.map(ch => '<button type="button" data-ch="'+esc(ch)+'" aria-pressed="'+r.chans.includes(ch)+'" '+(lock?"disabled":"")+'>'+esc(chanShort(ch))+'</button>').join("")+'</div></td>'+
+      '</td><td>'+chanGroupsHtml(r.chans, ch => 'data-ch="'+esc(ch)+'"', lock, true)+'</td>'+
       '<td><input type="date" data-f="date" value="'+r.date+'" '+(lock?"disabled":"")+' aria-label="Ngày đăng"></td>'+
       '<td><input type="time" data-f="time" value="'+r.time+'" '+(lock?"disabled":"")+' aria-label="Giờ đăng"></td></tr>';
     if ((r.it.loai || "") !== "video"){
@@ -1235,9 +1259,9 @@ function drawUpload(){
     '<div class="field">Tuyến<div class="seg" role="group">'+TUYEN_ORDER.map(k => '<button type="button" data-act="upt" data-v="'+k+'" aria-pressed="'+(c.tuyen===k)+'">'+esc(tName(k))+'</button>').join("")+'</div></div>'+
     '<div class="field">Loại bài<div class="seg" role="group"><button type="button" data-act="upm" data-v="le" aria-pressed="'+!isAlbum+'">Mỗi file là 1 bài</button><button type="button" data-act="upm" data-v="album" aria-pressed="'+isAlbum+'">Nhiều ảnh = 1 bài</button></div></div>'+
     (isAlbum ? '<label class="field">Tên bài (để nhận ra trong kho)<input type="text" id="up-album" value="'+esc(c.album)+'" placeholder="Vd: Răng sứ tháng 11" '+(c.running?"disabled":"")+'></label>' : '')+
-    '<div class="field" style="flex-basis:100%">Đăng lên kênh (chọn được nhiều kênh)<div class="chtog" role="group" aria-label="Kênh đăng">'+
-      S.channels.map(ch => '<button type="button" data-act="upch" data-v="'+esc(ch)+'" aria-pressed="'+c.chans.includes(ch)+'" '+(c.running||c.done?"disabled":"")+'>'+esc(chanShort(ch))+'</button>').join("")+
-    '</div><small style="color:var(--muted)">'+(c.chans.length ? 'Đã chọn '+c.chans.length+' kênh. Khi lên lịch, các kênh này được chọn sẵn (vẫn đổi được).' : 'Chưa chọn kênh: khi lên lịch bạn sẽ chọn sau.')+'</small></div>'+
+    '<div class="field" style="flex-basis:100%">Đăng lên kênh (chọn được nhiều kênh)'+
+      chanGroupsHtml(c.chans, ch => 'data-act="upch" data-v="'+esc(ch)+'"', c.running||c.done, false)+
+    '<small style="color:var(--muted)">'+(c.chans.length ? 'Đã chọn '+c.chans.length+' kênh. Khi lên lịch, các kênh này được chọn sẵn (vẫn đổi được).' : 'Chưa chọn kênh: khi lên lịch bạn sẽ chọn sau.')+'</small></div>'+
   '</div>';
   h += '<div class="seg" role="group" aria-label="Cách tải lên" style="justify-self:start;background:var(--bg)">'+
     '<button type="button" data-act="upsrc" data-v="file" aria-pressed="'+(c.src!=="link")+'" '+(c.running?"disabled":"")+'>Từ máy tính</button>'+
