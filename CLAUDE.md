@@ -66,7 +66,7 @@ Các tab: Kho bài · Sắp đăng · Cần xử lý · Đã đăng · Prompt ca
 - **Lịch đăng ngay trong cửa sổ tải lên** (`schPanel`, `schPayload`): gửi `{hen_gio, lich, ngay, gio, lich_mau}`, n8n trả `hen_gio` nếu đã hẹn.
 - Bài nhiều ảnh đăng thành **1 bài nhiều ảnh** trên Facebook, không tạo Album (đã kiểm tra trên trang thật 28/11).
 - **Chống đăng trùng** (`baseKey`, `dupOf`): 2 file cùng gốc tên (bỏ `_FINAL`, `_KhongOutro`, `_9x16`, tiền tố `TIKTOK-`/`FB-`…) lên cùng kênh cùng ngày → cảnh báo, chặn cho tới khi bấm "Vẫn đăng cả 2 bản". Cửa sổ Tải bài lên **không chọn sẵn kênh** (trước đây chọn sẵn kênh mặc định của tuyến, gây đăng nhầm bản KhongOutro lên FB My Auris).
-- TikTok đang kết nối (từ 09/12): @bacsimyauris (hệ thống: `TikTok: Bác sĩ Nha Khoa My Auris`, hiển thị "Chuyện Nha Sĩ - MAS Standard"), @myauris (`TikTok: Nha Khoa My Auris`), @inside.my.auris (`TikTok: Inside My Auris`). Danh sách kênh web lấy tự động từ `tong_quan.kenh` (chỉ kênh `da_ket_noi: true`), thêm kênh mới không cần sửa code.
+- TikTok đang kết nối (từ 09/12): @bacsimyauris (hệ thống: `TikTok: Bác sĩ Nha Khoa My Auris`, hiển thị "Chuyện Nha Sĩ - MAS Standard"), @myauris (`TikTok: Nha Khoa My Auris`), @inside.my.auris (`TikTok: Inside My Auris`). YouTube: `YouTube: Nha Khoa My Auris` (chỉ video; bài ảnh bị khóa chọn YouTube). Danh sách kênh web lấy tự động từ `tong_quan.kenh` (chỉ kênh `da_ket_noi: true`), thêm kênh mới không cần sửa code.
 - localStorage: `mya_token, mya_name, mya_view, mya_fmt, mya_sch_mode, mya_ch:<slug>, mya_album:<slug>`.
 - Ảnh xem trước: `thumbnail` từ API, hoặc `https://drive.google.com/thumbnail?id=ID&sz=w640`.
 

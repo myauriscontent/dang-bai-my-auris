@@ -855,12 +855,13 @@ const PFI = {
   YOUTUBE:'<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M9 7.5v9l7.5-4.5z"/></svg>'
 };
 /* Nút chọn kênh, chia nhóm FACEBOOK / TIKTOK / INSTAGRAM */
-function chanGroupsHtml(selected, attrs, disabled, compact){
+function chanGroupsHtml(selected, attrs, disabled, compact, photo){
   const order = ["FACEBOOK","TIKTOK","INSTAGRAM","YOUTUBE"];
   const by = {}; S.channels.forEach(ch => { const g = platformOf(ch); (by[g] = by[g] || []).push(ch); });
   return '<div class="chgroups'+(compact?" compact":"")+'">' + order.filter(g => by[g]).map(g =>
     '<div class="chgroup" role="group" aria-label="'+g+'"><div class="gh"><span class="pfi '+g+'" aria-hidden="true">'+PFI[g]+'</span>'+g+'</div>'+
-    '<div class="chtog">'+by[g].map(ch => '<button type="button" '+attrs(ch)+' aria-pressed="'+selected.includes(ch)+'" '+(disabled?"disabled":"")+'>'+esc(chanName(ch))+'</button>').join("")+'</div></div>'
+    '<div class="chtog">'+by[g].map(ch => { const off = disabled || (photo && g === "YOUTUBE"); return '<button type="button" '+attrs(ch)+' aria-pressed="'+(selected.includes(ch) && !(photo && g === "YOUTUBE"))+'" '+(off?"disabled":"")+(photo && g === "YOUTUBE" ? ' title="YouTube chỉ đăng video"' : '')+'>'+esc(chanName(ch))+'</button>'; }).join("")+
+    (photo && g === "YOUTUBE" ? '<small style="color:var(--muted);align-self:center">Chỉ đăng video</small>' : '')+'</div></div>'
   ).join("") + '</div>';
 }
 /* ---------- Ảnh thu nhỏ ---------- */
@@ -1139,7 +1140,7 @@ function drawSchedule(){
       (r.st ? '<div class="res '+(r.st==="ok"?"ok":r.st==="run"?"wait":"bad")+'">'+(r.st==="run"?'<span class="spin"></span> Đang lên lịch…':esc(r.msg))+'</div>' : '')+
       (r.forbid && r.st === "err" ? '<button type="button" class="btn small danger" data-act="force" style="margin-top:6px">Vẫn đăng (đã xem từ cấm)</button>' : '')+
       ((r.st !== "ok" && !r.dupOk) ? rowDups(r, c.rows).map(d => '<div class="res bad">⚠ '+esc(dupText(d))+'</div>').join("") + (rowDups(r, c.rows).length ? '<button type="button" class="btn small" data-act="dupok" style="margin-top:6px">Vẫn đăng cả 2 bản</button>' : '') : '')+
-      '</td><td>'+chanGroupsHtml(r.chans, ch => 'data-ch="'+esc(ch)+'"', lock, true)+'</td>'+
+      '</td><td>'+chanGroupsHtml(r.chans, ch => 'data-ch="'+esc(ch)+'"', lock, true, (r.it.loai || "") !== "video")+'</td>'+
       '<td><input type="date" data-f="date" value="'+r.date+'" '+(lock?"disabled":"")+' aria-label="Ngày đăng"></td>'+
       '<td><input type="time" data-f="time" value="'+r.time+'" '+(lock?"disabled":"")+' aria-label="Giờ đăng"></td></tr>';
     if ((r.it.loai || "") !== "video"){
@@ -1159,6 +1160,7 @@ function drawSchedule(){
   modal.style.width = ""; modal.className = "modal"; modal.innerHTML = h; ov.classList.add("show");
 }
 function validateRow(r){
+  if ((r.it.loai || "") !== "video") r.chans = r.chans.filter(ch => platformOf(ch) !== "YOUTUBE");
   if (!r.chans.length) return "Chưa chọn kênh nào.";
   if (!r.dupOk && modalCtx && rowDups(r, modalCtx.rows).length) return "Bỏ kênh bị trùng, hoặc bấm “Vẫn đăng cả 2 bản”.";
   if (!r.date || !r.time) return "Thiếu ngày hoặc giờ.";
@@ -1260,7 +1262,7 @@ function drawUpload(){
     '<div class="field">Loại bài<div class="seg" role="group"><button type="button" data-act="upm" data-v="le" aria-pressed="'+!isAlbum+'">Mỗi file là 1 bài</button><button type="button" data-act="upm" data-v="album" aria-pressed="'+isAlbum+'">Nhiều ảnh = 1 bài</button></div></div>'+
     (isAlbum ? '<label class="field">Tên bài (để nhận ra trong kho)<input type="text" id="up-album" value="'+esc(c.album)+'" placeholder="Vd: Răng sứ tháng 11" '+(c.running?"disabled":"")+'></label>' : '')+
     '<div class="field" style="flex-basis:100%">Đăng lên kênh (chọn được nhiều kênh)'+
-      chanGroupsHtml(c.chans, ch => 'data-act="upch" data-v="'+esc(ch)+'"', c.running||c.done, false)+
+      chanGroupsHtml(c.chans, ch => 'data-act="upch" data-v="'+esc(ch)+'"', c.running||c.done, false, c.mode === "album")+
     '<small style="color:var(--muted)">'+(c.chans.length ? 'Đã chọn '+c.chans.length+' kênh. Khi lên lịch, các kênh này được chọn sẵn (vẫn đổi được).' : 'Chưa chọn kênh: khi lên lịch bạn sẽ chọn sau.')+'</small></div>'+
   '</div>';
   h += '<div class="seg" role="group" aria-label="Cách tải lên" style="justify-self:start;background:var(--bg)">'+
@@ -1383,7 +1385,7 @@ function schSlot(c, i, key){
   const date = s.plan === "same" ? s.start : s.plan === "spread" ? addDays(s.start, i * s.gap) : addDays(s.start, i);
   return {date, time: s.time};
 }
-function schLich(c, slot){ return c.chans.map(ch => chanSend(ch) + " | " + toDMY(slot.date) + " | " + slot.time).join("; "); }
+function schLich(c, slot){ return c.chans.filter(ch => c.mode !== "album" || platformOf(ch) !== "YOUTUBE").map(ch => chanSend(ch) + " | " + toDMY(slot.date) + " | " + slot.time).join("; "); }
 function schPanel(c){
   const s = c.sch, items = schItems(c), lock = c.running || c.done;
   const pill = (on) => on ? 'background:var(--accent);color:var(--accent-ink);font-weight:500' : 'background:none;color:var(--muted)';
@@ -1607,7 +1609,7 @@ async function runUpload(){
     const f = c.files[i]; if (f.st === "ok") continue;
     f.st = "run"; f.pct = 0; drawUpload();
     try {
-      const p = await call("tao_link_tai_len", {tuyen:c.tuyen, ten_file:f.sendName || f.file.name, mime:f.file.type || "application/octet-stream", kich_thuoc:String(f.file.size), album: c.mode === "album" ? c.album.trim() : "", kenh: c.chans.map(chanSend).join("; "), ...schPayload(c, c.mode === "album" ? 0 : i, c.mode === "album" ? "album" : "f"+i, false)});
+      const p = await call("tao_link_tai_len", {tuyen:c.tuyen, ten_file:f.sendName || f.file.name, mime:f.file.type || "application/octet-stream", kich_thuoc:String(f.file.size), album: c.mode === "album" ? c.album.trim() : "", kenh: c.chans.filter(ch => c.mode !== "album" || platformOf(ch) !== "YOUTUBE").map(chanSend).join("; "), ...schPayload(c, c.mode === "album" ? 0 : i, c.mode === "album" ? "album" : "f"+i, false)});
       if (c.sch.mode === "lich") c.schAck = (c.schAck === false) ? false : !!(p.hen_gio || p.da_nhan_lich);
       if (!p.upload_url) throw new Error("API chưa trả về link tải lên.");
       await putFile(p.upload_url, f.file, pct => {
