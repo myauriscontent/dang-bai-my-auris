@@ -56,7 +56,7 @@ Phương án **A · Thanh bên tím thương hiệu**, chuẩn nhận diện My 
 - Logo `logo-white.png` + linh vật `mascot.png` cắt từ file chính thức "LOGO MY AURIS.pdf" trên Drive (id 1EBFNeTFt_TN3bFX4pWUZiz8f1_RrLrDk). Khẩu hiệu: "Chính xác · Chu đáo · An toàn".
 - Bản thiết kế (3 phương án A/B/C + vòng 1): https://claude.ai/artifact/W2QSKY4CoJjBNig95Ngekm (trang "Vòng 2"). Bản HTML các artboard có trong thư mục `design/` của gói bàn giao.
 
-Các tab: Kho bài · Đã lên lịch đăng (data-tab="lich") · Cần xử lý · Đã đăng (lịch sử 50 bài gần nhất qua `danh_sach_bai loc=da_dang`, mới nhất trên cùng) · Prompt caption. Số đếm cạnh chip tuyến chỉ hiện ở Kho bài. Kho có 3 kiểu xem (Lưới / Danh sách / Lịch tuần), lọc tuyến, lọc định dạng (Tất cả / Video / Ảnh), lọc người đăng (`nguoi_tai_len` → `nguoi_len_lich` → `nguoi_quan_ly`, localStorage `mya_owner`), lọc kênh (nhóm FACEBOOK / TIKTOK / INSTAGRAM).
+Các tab (thứ tự): Kho bài · Đã lên lịch (data-tab="lich") · Đã đăng (lịch sử 50 bài gần nhất qua `danh_sach_bai loc=da_dang`, mới nhất trên cùng) · Cần xử lý · Prompt Caption. Số ở thanh bên là tổng, không theo bộ lọc. Số đếm cạnh chip tuyến chỉ hiện ở Kho bài. Kho có 3 kiểu xem (Lưới / Danh sách / Lịch tuần), lọc tuyến, lọc định dạng (Tất cả / Video / Ảnh), lọc người đăng (`nguoi_tai_len` → `nguoi_len_lich` → `nguoi_quan_ly`, localStorage `mya_owner`), lọc kênh (nhóm FACEBOOK / TIKTOK / INSTAGRAM).
 
 ## Hành vi quan trọng (đừng làm hỏng)
 

@@ -443,10 +443,10 @@ h1,h2,h3{font-weight:700}
   <div class="brand"><i></i><img src="logo-white.png" alt="My Auris" width="168" height="35"><small>Chính xác · Chu đáo · An toàn</small></div>
   <nav class="tabs" role="tablist" id="tabs" aria-label="Mục chính" aria-orientation="vertical">
     <button class="tab" role="tab" data-tab="kho" aria-selected="true" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="lbl">Kho bài</span><span class="n" id="nKho">0</span></button>
-    <button class="tab" role="tab" data-tab="lich" aria-selected="false" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lbl">Đã lên lịch đăng</span><span class="n" id="nLich">0</span></button>
-    <button class="tab" role="tab" data-tab="xuly" aria-selected="false" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span class="lbl">Cần xử lý</span><span class="n bad" id="nXuly">0</span></button>
+    <button class="tab" role="tab" data-tab="lich" aria-selected="false" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lbl">Đã lên lịch</span><span class="n" id="nLich">0</span></button>
     <button class="tab" role="tab" data-tab="dadang" aria-selected="false" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg><span class="lbl">Đã đăng</span><span class="n" id="nDang"></span></button>
-    <button class="tab" role="tab" data-tab="prompt" aria-selected="false" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span class="lbl">Prompt caption</span></button>
+    <button class="tab" role="tab" data-tab="xuly" aria-selected="false" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span class="lbl">Cần xử lý</span><span class="n bad" id="nXuly">0</span></button>
+    <button class="tab" role="tab" data-tab="prompt" aria-selected="false" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span class="lbl">Prompt Caption</span></button>
   </nav>
   <div class="side-foot">
     <img class="mascot" src="mascot.png" alt="" width="120" height="81">
@@ -801,14 +801,15 @@ function render(){
     (TUYEN[S.tuyen] ? '<button type="button" class="chip add" data-act="rentuyen" title="Đổi tên tuyến đang chọn">✎ Sửa tên tuyến</button>' : '') +
     '<button type="button" class="chip add" data-act="newtuyen">+ Tạo tuyến</button>';
 
-  $("#nKho").textContent = S.kho.filter(inTuyen).length;
-  $("#nLich").textContent = S.pending.filter(inTuyen).length;
-  $("#nXuly").textContent = S.issues.filter(inKenh).length;
+  /* Số ở thanh bên = tổng, không phụ thuộc bộ lọc (bộ lọc chỉ ảnh hưởng danh sách bên phải) */
+  $("#nKho").textContent = S.kho.length;
+  $("#nLich").textContent = S.pending.length;
+  $("#nXuly").textContent = S.issues.length;
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === S.tab)));
 
   const nm = getName();
   $("#hello").textContent = nm ? "Chào " + nm : "Xin chào";
-  $("#heroLabel").textContent = {kho:"Kho bài", lich:"Đã lên lịch đăng", xuly:"Cần xử lý", dadang:"Đã đăng", prompt:"Prompt caption"}[S.tab] || "";
+  $("#heroLabel").textContent = {kho:"Kho bài", lich:"Đã lên lịch", xuly:"Cần xử lý", dadang:"Đã đăng", prompt:"Prompt Caption"}[S.tab] || "";
   $("#fmt").innerHTML = [["all","Tất cả"],["video","Video"],["anh","Ảnh"]].map(([k,l]) => '<button type="button" data-fmt="'+k+'" aria-pressed="'+(S.fmt===k)+'">'+l+'</button>').join("");
   $("#fmt").hidden = !(S.tab === "kho" || S.tab === "lich" || S.tab === "dadang");
   {
@@ -1194,7 +1195,7 @@ async function runSchedule(onlyIndex){
     } catch(e){
       r.st = "err"; r.msg = errText(e);
       r.forbid = /từ cấm/i.test(r.msg);
-      if (e && (e.code === "server_unavailable" || e.code === "upstream_error")) r.msg += " Kiểm tra tab Đã lên lịch đăng trước khi thử lại để tránh đăng trùng.";
+      if (e && (e.code === "server_unavailable" || e.code === "upstream_error")) r.msg += " Kiểm tra tab Đã lên lịch trước khi thử lại để tránh đăng trùng.";
     }
     r.force = false;
     drawSchedule();
@@ -1434,12 +1435,12 @@ function schPanel(c){
       : posts + " bài · mỗi bài một lịch riêng";
     h += '<div class="schsum"><b>'+esc(sum)+'</b><span>'+(nCh ? posts + " bài × " + nCh + " kênh = " + (posts*nCh) + " lượt đăng" : "Chưa chọn kênh nào ở trên")+'</span></div>';
   }
-  h += '<p class="pvnote" style="margin:0">AI viết caption xong (khoảng 2–5 phút) là hệ thống tự hẹn giờ, bạn không cần để trang mở. Trước giờ đăng vẫn xem và sửa caption được ở tab Đã lên lịch đăng.</p>';
+  h += '<p class="pvnote" style="margin:0">AI viết caption xong (khoảng 2–5 phút) là hệ thống tự hẹn giờ, bạn không cần để trang mở. Trước giờ đăng vẫn xem và sửa caption được ở tab Đã lên lịch.</p>';
   return h + '</section>';
 }
 /* Kiểm tra trước khi gửi; trả về thông báo lỗi hoặc "" */
 function schAckNote(c){
-  return c.schAck ? '<div class="notice" style="margin:0;background:var(--accent-soft)"><b>Hệ thống đã nhận lịch đăng.</b> Bài sẽ tự vào tab Đã lên lịch đăng khi AI viết caption xong.</div>'
+  return c.schAck ? '<div class="notice" style="margin:0;background:var(--accent-soft)"><b>Hệ thống đã nhận lịch đăng.</b> Bài sẽ tự vào tab Đã lên lịch khi AI viết caption xong.</div>'
     : '<div class="notice warn" style="margin:0"><b>Hệ thống chưa nhận lịch đăng</b> (anh Duy chưa bật chức năng tự hẹn giờ). Bài vẫn vào Kho bài, bạn lên lịch tay ở tab Kho bài.</div>';
 }
 function upDups(c){
