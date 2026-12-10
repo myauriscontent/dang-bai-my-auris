@@ -443,7 +443,7 @@ h1,h2,h3{font-weight:700}
   <div class="brand"><i></i><img src="logo-white.png" alt="My Auris" width="168" height="35"><small>Chính xác · Chu đáo · An toàn</small></div>
   <nav class="tabs" role="tablist" id="tabs" aria-label="Mục chính" aria-orientation="vertical">
     <button class="tab" role="tab" data-tab="kho" aria-selected="true" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="lbl">Kho bài</span><span class="n" id="nKho">0</span></button>
-    <button class="tab" role="tab" data-tab="lich" aria-selected="false" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lbl">Sắp đăng</span><span class="n" id="nLich">0</span></button>
+    <button class="tab" role="tab" data-tab="lich" aria-selected="false" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lbl">Đã lên lịch đăng</span><span class="n" id="nLich">0</span></button>
     <button class="tab" role="tab" data-tab="xuly" aria-selected="false" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span class="lbl">Cần xử lý</span><span class="n bad" id="nXuly">0</span></button>
     <button class="tab" role="tab" data-tab="dadang" aria-selected="false" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg><span class="lbl">Đã đăng</span><span class="n" id="nDang"></span></button>
     <button class="tab" role="tab" data-tab="prompt" aria-selected="false" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span class="lbl">Prompt caption</span></button>
@@ -704,7 +704,8 @@ async function load(){
     ["ds", call("ds_tuyen", {})],
     ["cx", call("danh_sach_bai", {loc:"can_xu_ly", so_luong:"50"})],
     ["dl", call("danh_sach_bai", {loc:"da_len_lich", so_luong:"50"})],
-    ["vl", call("danh_sach_bai", {loc:"dang_viet_lai", so_luong:"50"})]
+    ["vl", call("danh_sach_bai", {loc:"dang_viet_lai", so_luong:"50"})],
+    ["dd", call("danh_sach_bai", {loc:"da_dang", so_luong:"50"})]
   ];
   const out = await Promise.allSettled(jobs.map(j => j[1]));
   const res = {}; S.errs = {};
@@ -738,6 +739,11 @@ async function load(){
     const isIssue = b => (b.kenh && b.kenh !== "—") || /lỗi|duyệt|viết lại/i.test(b.trang_thai || "");
     S.kho = newestFirst(bai.filter(b => !isIssue(b)));
     S.issues = bai.filter(isIssue);
+  }
+  if (res.dd && Array.isArray(res.dd.bai) && res.dd.bai.length){
+    const t = b => { const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(b.ngay || ""); return m ? new Date(+m[3], +m[2]-1, +m[1], ...(String(b.gio||"0:0").split(":").map(Number))).getTime() : 0; };
+    S.posted = res.dd.bai.slice().sort((a, b) => t(b) - t(a));
+    S.postedTotal = res.dd.tong || res.dd.bai.length;
   }
   if (res.vl){
     const ids = new Set(S.issues.map(b => b.ma));
@@ -791,7 +797,7 @@ function render(){
   const extra = Array.from(new Set(all.map(tuyenOf).filter(k => k && !TUYEN[k])));
   extra.forEach(k => chips.push([k, k]));
   if (cnt("none")) chips.push(["none","Chưa rõ tuyến"]);
-  $("#tuyenChips").innerHTML = chips.map(([k,l]) => '<button type="button" class="chip" data-tuyen="'+esc(k)+'" aria-pressed="'+(S.tuyen===k)+'">'+esc(l)+' <span class="n">'+cnt(k)+'</span></button>').join("") +
+  $("#tuyenChips").innerHTML = chips.map(([k,l]) => '<button type="button" class="chip" data-tuyen="'+esc(k)+'" aria-pressed="'+(S.tuyen===k)+'">'+esc(l)+(S.tab === "kho" ? ' <span class="n">'+cnt(k)+'</span>' : '')+'</button>').join("") +
     (TUYEN[S.tuyen] ? '<button type="button" class="chip add" data-act="rentuyen" title="Đổi tên tuyến đang chọn">✎ Sửa tên tuyến</button>' : '') +
     '<button type="button" class="chip add" data-act="newtuyen">+ Tạo tuyến</button>';
 
@@ -802,11 +808,11 @@ function render(){
 
   const nm = getName();
   $("#hello").textContent = nm ? "Chào " + nm : "Xin chào";
-  $("#heroLabel").textContent = {kho:"Kho bài", lich:"Sắp đăng", xuly:"Cần xử lý", dadang:"Đã đăng", prompt:"Prompt caption"}[S.tab] || "";
+  $("#heroLabel").textContent = {kho:"Kho bài", lich:"Đã lên lịch đăng", xuly:"Cần xử lý", dadang:"Đã đăng", prompt:"Prompt caption"}[S.tab] || "";
   $("#fmt").innerHTML = [["all","Tất cả"],["video","Video"],["anh","Ảnh"]].map(([k,l]) => '<button type="button" data-fmt="'+k+'" aria-pressed="'+(S.fmt===k)+'">'+l+'</button>').join("");
-  $("#fmt").hidden = !(S.tab === "kho" || S.tab === "lich");
+  $("#fmt").hidden = !(S.tab === "kho" || S.tab === "lich" || S.tab === "dadang");
   {
-    const pool = S.kho.concat(S.pending, S.issues);
+    const pool = S.kho.concat(S.pending, S.issues, S.posted);
     const me = getName();
     const names = Array.from(new Set(pool.map(ownerKey).filter(Boolean).concat(me ? [me] : []))).sort((a,b) => a.localeCompare(b, "vi"));
     const hasNone = pool.some(it => !ownerKey(it));
@@ -815,7 +821,7 @@ function render(){
     const opt = (v, l) => '<option value="'+esc(v)+'"'+(S.owner===v?" selected":"")+'>'+esc(l)+(S.tab==="kho" ? " ("+cnt(v)+")" : "")+'</option>';
     $("#osel").innerHTML = opt("all","Tất cả người đăng") + names.map(n => opt(n, n)).join("") + (hasNone ? opt("none","Chưa rõ người đăng") : "");
     $("#oselWrap").classList.toggle("on", S.owner !== "all");
-    $("#oselWrap").hidden = !(S.tab === "kho" || S.tab === "lich");
+    $("#oselWrap").hidden = !(S.tab === "kho" || S.tab === "lich" || S.tab === "dadang");
   }
   const nK = S.kho.filter(inTuyen).length;
   $("#heroTitle").textContent = !S.updated ? "Đang tải kho bài…" : S.tab === "kho" ? nK + " bài chờ lên lịch" : S.tab === "lich" ? S.pending.filter(inTuyen).length + " bài đã hẹn giờ" : S.tab === "xuly" ? S.issues.filter(inKenh).length + " bài cần xem" : S.tab === "dadang" ? "bài vừa lên trang" : "theo từng tuyến";
@@ -1054,11 +1060,13 @@ function renderXuly(){
 
 function renderPosted(){
   const list = S.posted.filter(it => inTuyen(it));
-  if (!list.length) return '<p class="empty">Chưa có bài đã đăng gần đây trong tuyến này.</p>';
-  return '<div class="rows">' + list.map(it => {
+  if (!list.length) return '<p class="empty">'+(S.posted.length ? 'Không có bài đã đăng khớp bộ lọc. Thử chọn “Tất cả” ở tuyến, kênh hoặc người đăng.' : 'Chưa có bài đã đăng.')+'</p>';
+  const head = '<p class="pvnote" style="margin:0 0 10px">'+list.length+' bài đã đăng'+(S.postedTotal > S.posted.length ? ' (trong '+S.posted.length+' bài gần nhất / tổng '+S.postedTotal+')' : '')+' · mới nhất ở trên</p>';
+  return head + '<div class="rows">' + list.map(it => {
     const m = /(https?:\/\/\S+)/.exec(it.link_bai || "");
-    return '<div class="row">'+ whenCell({ngay:it.ngay, gio:""}).replace("--:--", "Đã đăng") +
-      '<div class="main"><h3>'+esc(it.ten)+'</h3><div class="meta"><span class="tag">'+esc(chanShort(it.kenh||""))+'</span>'+tuyenTag(it)+'</div></div>'+
+    const who = personName(it.nguoi_len_lich) || "";
+    return '<div class="row">'+ whenCell({ngay:it.ngay, gio:it.gio || ""}) +
+      '<div class="main"><h3>'+esc(cleanTitle(it.tieu_de) || it.ten)+'</h3><div class="meta"><span class="tag">'+esc(chanShort(it.kenh||""))+'</span>'+tuyenTag(it)+'<span>'+esc(it.ten)+'</span>'+(who ? '<span>Lên lịch: <b>'+esc(who)+'</b></span>' : '')+'</div></div>'+
       '<div class="acts">'+(m ? '<a class="btn small" href="'+esc(m[1])+'" target="_blank" rel="noopener">Xem bài ↗</a>' : '')+'</div></div>';
   }).join("") + '</div>';
 }
@@ -1186,7 +1194,7 @@ async function runSchedule(onlyIndex){
     } catch(e){
       r.st = "err"; r.msg = errText(e);
       r.forbid = /từ cấm/i.test(r.msg);
-      if (e && (e.code === "server_unavailable" || e.code === "upstream_error")) r.msg += " Kiểm tra tab Sắp đăng trước khi thử lại để tránh đăng trùng.";
+      if (e && (e.code === "server_unavailable" || e.code === "upstream_error")) r.msg += " Kiểm tra tab Đã lên lịch đăng trước khi thử lại để tránh đăng trùng.";
     }
     r.force = false;
     drawSchedule();
@@ -1426,12 +1434,12 @@ function schPanel(c){
       : posts + " bài · mỗi bài một lịch riêng";
     h += '<div class="schsum"><b>'+esc(sum)+'</b><span>'+(nCh ? posts + " bài × " + nCh + " kênh = " + (posts*nCh) + " lượt đăng" : "Chưa chọn kênh nào ở trên")+'</span></div>';
   }
-  h += '<p class="pvnote" style="margin:0">AI viết caption xong (khoảng 2–5 phút) là hệ thống tự hẹn giờ, bạn không cần để trang mở. Trước giờ đăng vẫn xem và sửa caption được ở tab Sắp đăng.</p>';
+  h += '<p class="pvnote" style="margin:0">AI viết caption xong (khoảng 2–5 phút) là hệ thống tự hẹn giờ, bạn không cần để trang mở. Trước giờ đăng vẫn xem và sửa caption được ở tab Đã lên lịch đăng.</p>';
   return h + '</section>';
 }
 /* Kiểm tra trước khi gửi; trả về thông báo lỗi hoặc "" */
 function schAckNote(c){
-  return c.schAck ? '<div class="notice" style="margin:0;background:var(--accent-soft)"><b>Hệ thống đã nhận lịch đăng.</b> Bài sẽ tự vào tab Sắp đăng khi AI viết caption xong.</div>'
+  return c.schAck ? '<div class="notice" style="margin:0;background:var(--accent-soft)"><b>Hệ thống đã nhận lịch đăng.</b> Bài sẽ tự vào tab Đã lên lịch đăng khi AI viết caption xong.</div>'
     : '<div class="notice warn" style="margin:0"><b>Hệ thống chưa nhận lịch đăng</b> (anh Duy chưa bật chức năng tự hẹn giờ). Bài vẫn vào Kho bài, bạn lên lịch tay ở tab Kho bài.</div>';
 }
 function upDups(c){
